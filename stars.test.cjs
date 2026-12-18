@@ -21,22 +21,49 @@ const score = vm.runInNewContext(
   ) + ";score",
   { document: { createElement: () => new Element() } },
 );
-for (const rating of [0, 7, 7.5, 10, null])
+for (const [rating, fills] of [
+  [0, [0, 0, 0, 0, 0]],
+  [7, [100, 100, 100, 50, 0]],
+  [7.5, [100, 100, 100, 75, 0]],
+  [10, [100, 100, 100, 100, 100]],
+  [null, [0, 0, 0, 0, 0]],
+  [undefined, [0, 0, 0, 0, 0]],
+])
   test(`score ${rating}`, () => {
     const el = score({ rating });
-    let stars = el.children.filter((x) => x.className === "star");
-    assert.equal(stars.length, 10);
-    assert.equal(
-      stars.filter((x) => x.fill === "100%").length,
-      Math.floor(rating ?? 0),
+    assert.equal(el.children.length, 5);
+    assert.deepEqual(
+      el.children.map((star) => star.fill),
+      fills.map((v) => `${v}%`),
     );
     assert.equal(
-      stars.filter((x) => x.children.length).length,
-      Math.ceil(rating ?? 0),
+      el.children.filter((s) => s.children.length).length,
+      fills.filter(Boolean).length,
     );
     assert.equal(
       el["aria-label"],
-      rating == null ? "Not rated" : `My rating: ${rating} out of 10`,
+      rating == null ? "Not rated" : `My rating: ${rating / 2} out of 5`,
     );
-    if (rating === 7.5) assert.equal(stars[7].fill, "50%");
+    assert.equal(el.title, rating == null ? "" : el["aria-label"]);
   });
+test("published scores match the catalog and retain fractional precision", () => {
+  const ratings = vm.runInNewContext(
+    fs.readFileSync("public/ratings.js", "utf8") + ";publishedRatings",
+  );
+  const packs = vm.runInNewContext(
+    fs.readFileSync("public/catalog.js", "utf8") + ";catalog",
+  );
+  assert.ok(
+    Object.values(ratings).some((p) => Number.isFinite(p.rating)),
+    "Empty ratings export",
+  );
+  for (const [id, record] of Object.entries(ratings)) {
+    assert.ok(packs.some((p) => p.id === id));
+    const r = record.rating;
+    assert.ok(r == null || (Number.isFinite(r) && r >= 0 && r <= 10));
+    assert.equal(
+      score(record).children.reduce((sum, s) => sum + parseInt(s.fill), 0),
+      Math.round((r ?? 0) * 50),
+    );
+  }
+});

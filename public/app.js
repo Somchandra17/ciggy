@@ -381,12 +381,12 @@ stage.addEventListener(
 function score(p) {
   const el = document.createElement("span");
   const rated = Number.isFinite(p.rating),
-    value = rated ? Math.max(0, Math.min(10, p.rating)) : 0;
+    value = rated ? Math.max(0, Math.min(10, p.rating)) / 2 : 0;
   el.className = "score" + (rated ? "" : " empty");
   el.setAttribute("role", "img");
-  el.title = rated ? `My rating: ${value} out of 10` : "Not rated";
-  el.setAttribute("aria-label", el.title);
-  for (let i = 0; i < 10; i++) {
+  el.title = rated ? `My rating: ${value} out of 5` : "";
+  el.setAttribute("aria-label", el.title || "Not rated");
+  for (let i = 0; i < 5; i++) {
     const star = document.createElement("span");
     star.className = "star";
     const percent = Math.round(Math.min(1, Math.max(0, value - i)) * 100);
@@ -395,11 +395,6 @@ function score(p) {
       '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 15.1 8.5 22.4 9.5 17 14.65 18.45 22 12 18.5 5.55 22 7 14.65 1.6 9.5 8.9 8.5Z"/></svg>';
     if (percent) star.append(star.firstChild.cloneNode(true));
     el.append(star);
-  }
-  if (!rated) {
-    const label = document.createElement("small");
-    label.textContent = "unrated";
-    el.append(label);
   }
   return el;
 }
