@@ -591,11 +591,6 @@ function playOpening() {
   const root = document.documentElement;
   root.classList.remove("intro-pending");
   if (reduce.matches || document.hidden || !nodes.size) return;
-  try {
-    sessionStorage.setItem("ciggy:intro", "1");
-  } catch {
-    return;
-  }
   const page = $("#page"),
     word = $("h1 span"),
     bounds = word.getBoundingClientRect();

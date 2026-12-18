@@ -10,20 +10,16 @@
   /><link rel="stylesheet" href="style.css" />
   <script>
     // Decide before first paint, before the shelf writes its default hash.
-    try {
-      if (
-        !location.hash &&
-        !matchMedia("(prefers-reduced-motion: reduce)").matches &&
-        !sessionStorage.getItem("ciggy:intro")
-      ) {
-        document.documentElement.classList.add("intro-pending");
-        setTimeout(
-          () => document.documentElement.classList.remove("intro-pending"),
-          3500,
-        );
-      }
-    } catch {
-      /* With storage blocked, show the collection immediately. */
+    const navigationType = performance.getEntriesByType("navigation")[0]?.type;
+    if (
+      (!location.hash || navigationType === "reload") &&
+      !matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      document.documentElement.classList.add("intro-pending");
+      setTimeout(
+        () => document.documentElement.classList.remove("intro-pending"),
+        3500,
+      );
     }
   </script>
   <body>
