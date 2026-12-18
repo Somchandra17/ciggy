@@ -54,39 +54,55 @@ const label = (p) =>
   [p.name, p.variant, p.region === "DXB" ? "Dubai" : ""]
     .filter(Boolean)
     .join(" · ");
+let sortKey = "",
+  direction = 1;
 function filters() {
-  const root = $("#countries");
-  root.replaceChildren();
+  const menu = $("#country");
   const list = [...new Set(all.map((p) => p.country).filter(Boolean))].sort(
-    (a, b) => a.localeCompare(b),
+    (a, b) => a.localeCompare(b, "en"),
   );
-  if (all.some((p) => !p.country)) list.push("?");
-  for (const c of ["", ...list]) {
-    const el = document.createElement("button");
-    el.textContent = c === "?" ? "unassigned" : c.toLowerCase() || "all";
-    el.setAttribute("aria-pressed", filter === c);
-    el.onclick = () => {
-      if (filter === c) return;
-      select(c);
-      el.scrollIntoView({ block: "nearest", inline: "nearest" });
+  menu.add(new Option("all countries", ""));
+  for (const country of list)
+    menu.add(new Option(country.toLowerCase(), country));
+  if (all.some((p) => !p.country)) menu.add(new Option("unassigned", "?"));
+  menu.onchange = () => select(menu.value);
+  const buttons = document.querySelectorAll("[data-sort]");
+  for (const button of buttons)
+    button.onclick = () => {
+      const key = button.dataset.sort;
+      direction = key === sortKey ? -direction : key === "rating" ? -1 : 1;
+      sortKey = key;
+      for (const item of buttons) {
+        const chosen = item === button;
+        item.setAttribute("aria-pressed", chosen);
+        item.dataset.direction = chosen
+          ? direction === 1
+            ? "ascending"
+            : "descending"
+          : "";
+        item.setAttribute(
+          "aria-label",
+          `Sort by ${item.dataset.sort}${chosen ? ", " + item.dataset.direction + ", press to reverse" : ""}`,
+        );
+      }
+      select(filter);
     };
-    el.dataset.country = c;
-    root.append(el);
-  }
 }
-function select(c, id) {
+function select(c) {
   filter = c;
   group = all.filter((p) => !c || (p.country || "?") === c);
-  if (!group.length) {
-    filter = "";
-    group = all;
-  }
-  active = Math.max(
-    0,
-    group.findIndex((p) => p.id === id),
-  );
-  for (const el of $("#countries").children)
-    el.setAttribute("aria-pressed", el.dataset.country === filter);
+  if (sortKey)
+    group.sort((a, b) => {
+      const x = a[sortKey],
+        y = b[sortKey];
+      const missing = (v) => v == null || v === "";
+      if (missing(x) || missing(y))
+        return Number(missing(x)) - Number(missing(y));
+      return (
+        direction * (sortKey === "country" ? x.localeCompare(y, "en") : x - y)
+      );
+    });
+  active = 0;
   turn = 0;
   if (grid) renderGrid();
   else draw();
@@ -457,7 +473,8 @@ function mode(value) {
 }
 $("#toggle").onclick = () => mode(!grid);
 addEventListener("keydown", (e) => {
-  if (e.altKey || e.metaKey || e.ctrlKey) return;
+  if (e.altKey || e.metaKey || e.ctrlKey || e.target.tagName === "SELECT")
+    return;
   if (e.key === "Escape" && grid) {
     mode(false);
     $("#toggle").focus();

@@ -22,7 +22,16 @@
       </header>
       <main>
         <p id="about">a collection of the cigarettes i’ve tried so far.</p>
-        <nav id="countries" aria-label="Filter by country"></nav>
+        <nav id="countries" aria-label="Filter and sort packs">
+          <label class="picker"
+            ><select id="country" aria-label="Filter by country"></select
+            ><svg viewBox="0 0 16 16" aria-hidden="true">
+              <path d="m3 6 5 5 5-5" /></svg
+          ></label>
+          <span class="sort-label">sort by</span>
+          <button data-sort="country" aria-pressed="false">country</button>
+          <button data-sort="rating" aria-pressed="false">rating</button>
+        </nav>
         <div
           id="stage"
           role="group"
