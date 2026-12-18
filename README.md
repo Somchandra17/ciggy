@@ -1,6 +1,6 @@
-# cigy.
+# ciggy.
 
-A read-only collection of packs at https://cigy.somm.tf. Serve `public/` with any static HTTP server. Use the arrow keys to browse, space to flip, or the grid to jump to a pack.
+A read-only collection of packs at https://ciggy.somm.tf. Serve `public/` with any static HTTP server. Use the arrow keys to browse, space to flip, or the grid to jump to a pack.
 
 Edit `public/ratings.js` by pack ID. Values are objects with an optional numeric `rating` (0 through 10), `country` and `variant`. Missing ratings are distinct from zero. Run `node --test` before pushing.
 
