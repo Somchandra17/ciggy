@@ -27,6 +27,22 @@ body {
     sans-serif;
   letter-spacing: -0.015em;
 }
+.intro-pending #page {
+  visibility: hidden;
+}
+h1 span {
+  display: inline-block;
+}
+#skip-opening {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  cursor: pointer;
+  touch-action: pinch-zoom;
+}
+#skip-opening:focus-visible {
+  outline-offset: -5px;
+}
 body:after {
   content: "";
   position: fixed;

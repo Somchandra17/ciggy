@@ -369,8 +369,9 @@ function draw(instant = false) {
     history.replaceState(null, "", "#" + p.id);
   } catch {}
 }
+let opening = null;
 function resize() {
-  if (grid) return;
+  if (grid || opening) return;
   const preferred = Math.min(
     innerWidth * (innerWidth < 700 ? 0.66 : 0.52),
     innerHeight * (innerHeight < 620 ? 0.295 : 0.386),
@@ -518,7 +519,7 @@ function renderGrid() {
       { y: 0, opacity: 1, duration: 0.32, stagger: 0.022, ease: "power2.out" },
     );
 }
-function mode(value) {
+function mode(value, initial = false) {
   grid = value;
   document.body.classList.toggle("grid-mode", grid);
   $("#tiles").hidden = !grid;
@@ -533,7 +534,7 @@ function mode(value) {
   else {
     window.scrollTo(0, 0);
     resize();
-    if (!reduce.matches)
+    if (!initial && !reduce.matches)
       gsap.fromTo(
         stage,
         { opacity: 0, y: 9 },
@@ -580,7 +581,155 @@ function start() {
   active = i < 0 ? all.findIndex((p) => p.id === "lotus") : i;
   filter = "";
   $("#total").textContent = all.length + " packs";
-  mode(false);
+  mode(false, true);
+  if (document.documentElement.classList.contains("intro-pending"))
+    playOpening();
+}
+
+// Animate the existing slots. draw(true) has already placed each at its final x.
+function playOpening() {
+  const root = document.documentElement;
+  root.classList.remove("intro-pending");
+  if (reduce.matches || document.hidden || !nodes.size) return;
+  try {
+    sessionStorage.setItem("ciggy:intro", "1");
+  } catch {
+    return;
+  }
+  const page = $("#page"),
+    word = $("h1 span"),
+    bounds = word.getBoundingClientRect();
+  const rise = innerHeight / 2 - bounds.top - bounds.height / 2;
+  const scale = Math.min(
+    5.5,
+    (innerWidth * 0.56) / bounds.width,
+    (innerHeight * 0.22) / bounds.height,
+  );
+  const ui = document.querySelectorAll(
+    "header .logo,#toggle,#about,#countries,#info,.hint,footer",
+  );
+  const skip = document.createElement("button");
+  skip.id = "skip-opening";
+  skip.setAttribute("aria-label", "Skip opening animation");
+  document.body.append(skip);
+  page.inert = true;
+  const events = new AbortController();
+  const listen = { signal: events.signal, capture: true };
+  function finish() {
+    if (!opening) return;
+    events.abort();
+    gsap.ticker.remove(advance);
+    clearTimeout(deadline);
+    opening.kill();
+    opening = null;
+    skip.remove();
+    page.inert = false;
+    gsap.set([word, ...ui], { clearProps: "opacity,transform,visibility" });
+    resize();
+  }
+  skip.onclick = finish;
+  skip.onpointermove = (e) => {
+    if (e.buttons) finish();
+  };
+  addEventListener(
+    "keydown",
+    (e) => {
+      if (!e.metaKey && !e.ctrlKey && !e.altKey) {
+        e.stopImmediatePropagation();
+        if (e.key !== "Tab") e.preventDefault();
+        finish();
+      }
+    },
+    listen,
+  );
+  addEventListener("wheel", finish, listen);
+  addEventListener("resize", finish, listen);
+  addEventListener("pagehide", finish, listen);
+  document.addEventListener("visibilitychange", finish, listen);
+  reduce.addEventListener("change", finish, listen);
+  const tl = (opening = gsap.timeline({
+    paused: true,
+    onComplete: finish,
+    defaults: { ease: "power3.out" },
+  }));
+  gsap.set(ui, {
+    autoAlpha: 0,
+    y: (_, el) => (el.tagName === "FOOTER" ? 0 : 8),
+  });
+  tl.fromTo(
+    word,
+    { autoAlpha: 0, y: rise + 12, scale: scale * 0.92 },
+    { autoAlpha: 1, y: rise, scale, duration: 0.38 },
+    0,
+  ).to(word, { y: 0, scale: 1, duration: 0.56, ease: "power3.inOut" }, 0.42);
+  const reach = Math.max(
+    ...Array.from(nodes.values(), (n) => Math.abs(n.x)),
+    1,
+  );
+  for (const { el, box, x } of nodes.values()) {
+    const side = Math.sign(x),
+      depth = Math.abs(x) / reach;
+    const stackedX = side * depth * H * 0.16;
+    gsap.set(el, { x: stackedX, y: H * 0.075, opacity: 0 });
+    gsap.set(box, {
+      rotationY: -28,
+      rotationX: -3,
+      rotation: side * depth * 12,
+      scale: 0.72,
+    });
+    tl.to(el, { opacity: 1, y: 0, duration: 0.22 }, 0.61 + depth * 0.14);
+    if (side) {
+      tl.to(el, { x: stackedX * 1.85, duration: 0.19 }, 0.74 - depth * 0.11)
+        .to(
+          el,
+          { x, duration: 0.55, ease: "power3.inOut" },
+          0.94 - depth * 0.11,
+        )
+        .to(
+          box,
+          {
+            rotationY: -90,
+            rotationX: 0,
+            rotation: 0,
+            scale: 0.91,
+            duration: 0.51,
+            ease: "power2.inOut",
+          },
+          0.94 - depth * 0.11,
+        );
+    } else {
+      tl.to(
+        box,
+        {
+          rotationY: -90,
+          rotation: 0,
+          scale: 0.91,
+          duration: 0.37,
+          ease: "power2.inOut",
+        },
+        0.91,
+      ).to(
+        box,
+        {
+          rotationY: -15,
+          rotationX: -5,
+          rotation: -6,
+          scale: 1.045,
+          duration: 0.59,
+          ease: "back.out(1.12)",
+        },
+        1.29,
+      );
+    }
+  }
+  tl.to(ui, { autoAlpha: 1, y: 0, stagger: 0.035, duration: 0.32 }, 1.57);
+  // Keep the entrance short even when the browser throttles frames.
+  const began = performance.now();
+  function advance() {
+    tl.time((performance.now() - began) / 1000, false);
+  }
+  const deadline = setTimeout(finish, tl.duration() * 1000 + 60);
+  gsap.ticker.add(advance);
 }
 start();
 addEventListener("resize", resize);

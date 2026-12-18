@@ -8,13 +8,33 @@
     name="description"
     content="A collection of cigarettes I’ve tried so far, with my personal ratings."
   /><link rel="stylesheet" href="style.css" />
+  <script>
+    // Decide before first paint, before the shelf writes its default hash.
+    try {
+      if (
+        !location.hash &&
+        !matchMedia("(prefers-reduced-motion: reduce)").matches &&
+        !sessionStorage.getItem("ciggy:intro")
+      ) {
+        document.documentElement.classList.add("intro-pending");
+        setTimeout(
+          () => document.documentElement.classList.remove("intro-pending"),
+          3500,
+        );
+      }
+    } catch {
+      /* With storage blocked, show the collection immediately. */
+    }
+  </script>
   <body>
     <div id="page">
       <header>
         <a class="logo" href="https://www.somm.tf/" aria-label="som. home"
           >som<b>.</b></a
         >
-        <h1>ciggy<b>.</b></h1>
+        <h1>
+          <span>ciggy<b>.</b></span>
+        </h1>
         <button id="toggle" aria-controls="tiles stage">
           <svg viewBox="0 0 20 20" aria-hidden="true"><path id="icon" /></svg
           ><span></span>
