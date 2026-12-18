@@ -602,5 +602,53 @@ const catalog = [
     "front": "packs/lotus-front.webp",
     "side": "packs/lotus-side.webp",
     "back": "packs/lotus-back.webp"
+  },
+  {
+    "id": "bh-blue-gold",
+    "name": "B&H Blue Gold (Benson Lights)",
+    "region": "IN",
+    "depth": 139,
+    "color": "#b69b56",
+    "no": 49,
+    "aspect": 1.6,
+    "approx": false,
+    "front": "packs/bh-blue-gold-front.webp",
+    "left": "packs/bh-blue-gold-left.webp",
+    "back": "packs/bh-blue-gold-back.webp",
+    "side": "packs/bh-blue-gold-side.webp",
+    "top": "packs/bh-blue-gold-top.webp",
+    "bottom": "packs/bh-blue-gold-bottom.webp"
+  },
+  {
+    "id": "gf-kings-blue",
+    "name": "Gold Flake King’s Blue (Honeydew Smooth, 2016)",
+    "region": "IN",
+    "depth": 128,
+    "color": "#205087",
+    "no": 50,
+    "aspect": 2.04,
+    "approx": true,
+    "front": "packs/gf-kings-blue-front.webp",
+    "left": "packs/gf-kings-blue-left.webp",
+    "back": "packs/gf-kings-blue-back.webp",
+    "side": "packs/gf-kings-blue-side.webp",
+    "top": "packs/gf-kings-blue-top.webp",
+    "bottom": "packs/gf-kings-blue-bottom.webp"
+  },
+  {
+    "id": "gf-filter",
+    "name": "Gold Flake Filter",
+    "region": "IN",
+    "depth": 129,
+    "color": "#982232",
+    "no": 51,
+    "aspect": 1.8,
+    "approx": false,
+    "front": "packs/gf-filter-front.webp",
+    "left": "packs/gf-filter-left.webp",
+    "back": "packs/gf-filter-back.webp",
+    "side": "packs/gf-filter-side.webp",
+    "top": "packs/gf-filter-top.webp",
+    "bottom": "packs/gf-filter-bottom.webp"
   }
 ];
