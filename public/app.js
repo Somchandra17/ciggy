@@ -57,15 +57,84 @@ const label = (p) =>
 let sortKey = "",
   direction = 1;
 function filters() {
-  const menu = $("#country");
-  const list = [...new Set(all.map((p) => p.country).filter(Boolean))].sort(
-    (a, b) => a.localeCompare(b, "en"),
-  );
-  menu.add(new Option("all countries", ""));
-  for (const country of list)
-    menu.add(new Option(country.toLowerCase(), country));
-  if (all.some((p) => !p.country)) menu.add(new Option("unassigned", "?"));
-  menu.onchange = () => select(menu.value);
+  const trigger = $("#country"),
+    options = $("#options"),
+    picker = $(".picker");
+  const counts = new Map();
+  for (const p of all) {
+    const key = p.country || "?";
+    counts.set(key, (counts.get(key) || 0) + 1);
+  }
+  const choices = [
+    "",
+    ...Array.from(counts.keys()).sort((a, b) => a.localeCompare(b, "en")),
+  ];
+  function close(restore = false) {
+    options.hidden = true;
+    trigger.setAttribute("aria-expanded", "false");
+    if (restore) trigger.focus({ preventScroll: true });
+  }
+  function open() {
+    options.hidden = false;
+    trigger.setAttribute("aria-expanded", "true");
+    options.style.setProperty(
+      "--room",
+      `${innerHeight - options.getBoundingClientRect().top - 14}px`,
+    );
+    const selected = options.querySelector("[aria-current=true]");
+    selected.focus({ preventScroll: true });
+    options.scrollTop =
+      selected.offsetTop - (options.clientHeight - selected.offsetHeight) / 2;
+  }
+  for (const key of choices) {
+    const item = document.createElement("button"),
+      count = document.createElement("span");
+    item.value = key;
+    const name =
+      key === "?" ? "unassigned" : key.toLowerCase() || "all countries";
+    item.textContent = name;
+    count.textContent = key ? counts.get(key) : all.length;
+    item.append(count);
+    item.setAttribute("aria-current", key === "");
+    item.onclick = () => {
+      for (const b of options.children)
+        b.setAttribute("aria-current", b === item);
+      trigger.firstElementChild.textContent = name;
+      close(true);
+      if (key !== filter) select(key);
+    };
+    options.append(item);
+  }
+  trigger.onclick = () => (options.hidden ? open() : close(true));
+  document.addEventListener("pointerdown", (e) => {
+    if (!options.hidden && !picker.contains(e.target)) close();
+  });
+  picker.addEventListener("focusout", (e) => {
+    if (e.relatedTarget && !picker.contains(e.relatedTarget)) close();
+  });
+  picker.onkeydown = (e) => {
+    if (e.key === "Escape" && !options.hidden) {
+      e.stopPropagation();
+      close(true);
+      return;
+    }
+    if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(e.key)) return;
+    e.preventDefault();
+    if (options.hidden) {
+      open();
+      return;
+    }
+    const list = [...options.children],
+      index = list.indexOf(document.activeElement);
+    const nextIndex =
+      e.key === "Home"
+        ? 0
+        : e.key === "End"
+          ? list.length - 1
+          : (index + (e.key === "ArrowDown" ? 1 : -1) + list.length) %
+            list.length;
+    list[nextIndex].focus();
+  };
   const buttons = document.querySelectorAll("[data-sort]");
   for (const button of buttons)
     button.onclick = () => {
@@ -301,15 +370,16 @@ function draw(instant = false) {
   } catch {}
 }
 function resize() {
-  H = Math.round(
-    Math.min(
-      innerWidth * (innerWidth < 700 ? 0.66 : 0.52),
-      innerHeight * (innerHeight < 620 ? 0.295 : 0.386),
-      565,
-    ),
+  if (grid) return;
+  const preferred = Math.min(
+    innerWidth * (innerWidth < 700 ? 0.66 : 0.52),
+    innerHeight * (innerHeight < 620 ? 0.295 : 0.386),
+    565,
   );
+  stage.style.setProperty("--h", preferred + "px");
+  H = Math.max(1, Math.floor(Math.min(preferred, stage.clientHeight / 1.17)));
   gap = Math.max(11, H * 0.081);
-  stage.style.setProperty("--h", H + "px");
+
   if (!grid) draw(true);
 }
 function next(dir) {
@@ -473,8 +543,7 @@ function mode(value) {
 }
 $("#toggle").onclick = () => mode(!grid);
 addEventListener("keydown", (e) => {
-  if (e.altKey || e.metaKey || e.ctrlKey || e.target.tagName === "SELECT")
-    return;
+  if (e.altKey || e.metaKey || e.ctrlKey || !$("#options").hidden) return;
   if (e.key === "Escape" && grid) {
     mode(false);
     $("#toggle").focus();
@@ -515,3 +584,4 @@ function start() {
 }
 start();
 addEventListener("resize", resize);
+new ResizeObserver(resize).observe(stage);

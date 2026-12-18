@@ -105,6 +105,34 @@ svg {
   stroke: currentColor;
   stroke-width: 1.6;
 }
+html:has(body:not(.grid-mode)) {
+  overscroll-behavior-y: none;
+}
+body:not(.grid-mode) #page {
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  padding-top: env(safe-area-inset-top);
+}
+body:not(.grid-mode) main {
+  min-height: 0;
+}
+body:not(.grid-mode) main > :not(#stage),
+header,
+footer {
+  flex-shrink: 0;
+}
+#stage {
+  min-height: 0;
+}
+@media (max-height: 760px) {
+  body:not(.grid-mode) main {
+    padding-block: 0;
+  }
+  body:not(.grid-mode) .hint {
+    margin-top: 5px;
+  }
+}
 #page {
   min-height: 100svh;
   display: flex;
@@ -134,29 +162,64 @@ main {
   align-items: center;
   max-width: 170px;
 }
-.picker svg {
-  position: absolute;
-  right: 0;
-  width: 14px;
-  pointer-events: none;
-}
 #country {
-  appearance: none;
-  font: inherit;
-  letter-spacing: inherit;
   color: var(--ink);
-  background: transparent;
-  border: none;
-  padding: 0 20px 0 0;
-  min-width: 0;
   max-width: 100%;
-  field-sizing: content;
-  min-height: 44px;
-  cursor: pointer;
+}
+#country span {
+  overflow: hidden;
   text-overflow: ellipsis;
 }
-#country option {
-  background: #171716;
+#country svg {
+  width: 14px;
+  flex: none;
+}
+#country[aria-expanded="true"] {
+  color: var(--pink);
+}
+#country[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+#options {
+  position: absolute;
+  z-index: 150;
+  left: -10px;
+  top: 100%;
+  width: min(235px, 82vw);
+  max-height: min(336px, 52dvh, var(--room, 52dvh));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: #222220;
+  border: 1px solid #f4e6cc29;
+  box-shadow: 0 14px 38px #0007;
+  padding: 5px;
+  border-radius: 14px;
+  scrollbar-width: thin;
+  scrollbar-color: #857875 transparent;
+}
+#options button {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  padding: 0 13px;
+  border-radius: 9px;
+  outline-offset: -2px;
+  color: var(--ink);
+}
+#options button span {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--dim);
+}
+#options button:hover {
+  background: #ffffff09;
+}
+#options button[aria-current="true"] {
+  background: #f0c6cf16;
+  color: var(--pink);
+}
+#options button[aria-current="true"] span {
+  color: inherit;
 }
 .sort-label {
   border-left: 1px solid #f4e6cc45;
@@ -169,7 +232,7 @@ main {
   white-space: nowrap;
   min-height: 44px;
 }
-#countries button:after {
+#countries [data-sort]:after {
   content: "↕";
   opacity: 0.6;
 }
