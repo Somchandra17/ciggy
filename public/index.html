@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1, viewport-fit=cover"
+  /><title>cigy. / som.</title
+  ><meta name="theme-color" content="#171716" /><meta
+    name="description"
+    content="A collection of the cigarettes I’ve tried so far, with my personal ratings."
+  /><link rel="stylesheet" href="style.css" />
+  <body>
+    <div id="page">
+      <header>
+        <a class="logo" href="https://www.somm.tf/" aria-label="som. home"
+          >som<b>.</b></a
+        >
+        <h1>cigy<b>.</b></h1>
+        <button id="toggle" aria-controls="tiles stage">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path id="icon" /></svg
+          ><span></span>
+        </button>
+      </header>
+      <main>
+        <p id="about">a collection of the cigarettes i’ve tried so far.</p>
+        <nav id="countries" aria-label="Filter by country"></nav>
+        <div
+          id="stage"
+          role="group"
+          aria-label="Pack shelf. Swipe to browse, drag the center pack to rotate."
+        ></div>
+        <div id="info">
+          <button id="prev" aria-label="Previous pack">
+            <svg viewBox="0 0 32 32">
+              <path d="M29 16H3m10-10L3 16l10 10" />
+            </svg>
+          </button>
+          <div id="caption" aria-live="polite" aria-atomic="true">
+            <h2></h2>
+            <span id="native"></span>
+            <div id="meta"></div>
+          </div>
+          <button id="next" aria-label="Next pack">
+            <svg viewBox="0 0 32 32">
+              <path d="M3 16h26M19 6l10 10-10 10" />
+            </svg>
+          </button>
+        </div>
+        <div class="hint">tap to flip · swipe to browse</div>
+        <section hidden id="tiles" aria-label="Pack grid"></section>
+      </main>
+      <footer>
+        <time id="clock"></time>
+        <div id="step"></div>
+        <span id="total"></span>
+      </footer>
+    </div>
+    <script defer src="gsap.min.js"></script>
+    <script defer src="catalog.js"></script>
+    <script defer src="ratings.js"></script>
+    <script defer src="app.js"></script>
+  </body>
+</html>
