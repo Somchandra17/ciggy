@@ -191,4 +191,16 @@ const publishedRatings = {
     rating: 10,
     country: "China",
   },
+  "bh-blue-gold": {
+    rating: 6,
+    country: "India",
+  },
+  "gf-kings-blue": {
+    rating: 7.4,
+    country: "India",
+  },
+  "gf-filter": {
+    rating: 6,
+    country: "India",
+  },
 };
