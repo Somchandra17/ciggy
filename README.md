@@ -1,5 +1,7 @@
 # ciggy.
 
+[Download the Blender scene](https://github.com/Somchandra17/ciggy/raw/main/blender/Packs.blend) · 51 packs with embedded textures. Open in Blender 5.3 and press Space to play the rotation. The website uses the separate assets in `public/`.
+
 A read-only collection of packs at https://ciggy.somm.tf. Serve `public/` with any static HTTP server. Use the arrow keys to browse, space to flip, or the grid to jump to a pack.
 
 Edit `public/ratings.js` by pack ID. Values are objects with an optional numeric `rating` (0 through 10), `country` and `variant`. Missing ratings are distinct from zero. Run `node --test` before pushing.
